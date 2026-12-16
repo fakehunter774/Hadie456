@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>آزمون هدیه‌های آسمان پنجم — درس‌های ۴، ۵ و ۶</title>
+  <!-- بارگذاری فونت فارسی وزیرمتن -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <!-- بارگذاری تیلویند برای چیدمان واکنش‌گرا و ابزارهای کمکی -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* متغیرهای طراحی و رنگ‌بندی شیشه‌ای */
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.68);
+      --glass-shadow: 0 12px 34px rgba(15, 42, 68, 0.14);
+      --text-main: #102a43;
+      --text-muted: #486581;
+      --accent: #0f766e;
+      --accent-dark: #115e59;
+      --correct-bg: rgba(22, 163, 74, 0.16);
+      --correct-border: #16a34a;
+      --correct-text: #14532d;
+      --wrong-bg: rgba(220, 38, 38, 0.16);
+      --wrong-border: #dc2626;
+      --wrong-text: #7f1d1d;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 28px 16px 64px;
+      background-color: #dbeafe;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(45, 212, 191, 0.45) 0%, transparent 42%),
+        radial-gradient(circle at 88% 14%, rgba(251, 191, 36, 0.38) 0%, transparent 40%),
+        radial-gradient(circle at 82% 82%, rgba(56, 189, 248, 0.42) 0%, transparent 45%),
+        radial-gradient(circle at 20% 85%, rgba(167, 243, 208, 0.55) 0%, transparent 45%),
+        linear-gradient(145deg, #e0f2fe 0%, #f0fdfa 52%, #fef9c3 100%);
+      background-attachment: fixed;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* پس‌زمینه هندسی و آرایه الهام‌گرفته از هنر اسلامی و آسمان آبی */
+    .bg-pattern {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.24;
+      background-image:
+        repeating-linear-gradient(60deg, rgba(15, 118, 110, 0.18) 0px, rgba(15, 118, 110, 0.18) 1px, transparent 1px, transparent 28px),
+        repeating-linear-gradient(-60deg, rgba(2, 132, 199, 0.18) 0px, rgba(2, 132, 199, 0.18) 1px, transparent 1px, transparent 28px);
+    }
+
+    /* کارت‌های با افکت شیشه‌ای (Glassmorphism) */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      box-shadow: var(--glass-shadow);
+    }
+
+    .question-card {
+      transition: transform 0.2s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .question-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .question-card.is-correct {
+      background: rgba(240, 253, 244, 0.88);
+      border-color: var(--correct-border);
+    }
+
+    .question-card.is-wrong {
+      background: rgba(254, 242, 242, 0.88);
+      border-color: var(--wrong-border);
+    }
+
+    .q-num {
+      background: linear-gradient(135deg, #0f766e, #0284c7);
+    }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 15px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.62);
+      border: 1.5px solid rgba(15, 42, 68, 0.12);
+      cursor: pointer;
+      font-size: 0.96rem;
+      line-height: 1.6;
+      transition: all 0.2s ease;
+    }
+
+    .option-label:hover {
+      background: rgba(255, 255, 255, 0.95);
+      border-color: rgba(15, 118, 110, 0.45);
+    }
+
+    .option-label input[type="radio"] {
+      accent-color: var(--accent);
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .option-label:has(input:checked) {
+      background: rgba(15, 118, 110, 0.14);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* حالت پس از تصحیح تاخیری آزمون */
+    .quiz-graded .option-label {
+      cursor: default;
+    }
+
+    .quiz-graded .option-label.correct-choice {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: var(--correct-text);
+      font-weight: 800;
+    }
+
+    .quiz-graded .option-label.wrong-choice {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong-text);
+      font-weight: 700;
+    }
+
+    .status-badge {
+      margin-right: auto;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .correct-choice .status-badge {
+      background: #16a34a;
+      color: #fff;
+    }
+
+    .wrong-choice .status-badge {
+      background: #dc2626;
+      color: #fff;
+    }
+
+    .explanation {
+      display: none;
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.78);
+      border-right: 4px solid var(--accent);
+      font-size: 0.9rem;
+      color: var(--text-main);
+      line-height: 1.7;
+    }
+
+    .quiz-graded .explanation {
+      display: block;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0f766e, #0284c7);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.28);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.38);
+    }
+
+    .score-circle {
+      background: linear-gradient(135deg, #0f766e, #0284c7);
+      box-shadow: 0 10px 24px rgba(15, 118, 110, 0.28);
+    }
+  </style>
+</head>
+<body>
+  <!-- لایه نقش هندسی پس‌زمینه -->
+  <div class="bg-pattern" aria-hidden="true"></div>
+
+  <main class="max-w-3xl mx-auto relative z-10">
+    <!-- سربرگ شیشه‌ای آزمون -->
+    <header class="glass-card p-6 sm:p-7 mb-5 text-center">
+      <span class="inline-block bg-teal-700/10 text-teal-900 border border-teal-700/25 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold mb-3">
+        هدیه‌های آسمان — پایه پنجم دبستان
+      </span>
+      <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-2">
+        آزمون جامع درس‌های ۴، ۵ و ۶
+      </h1>
+      <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+        از نوزاد بپرسید (درس ۴) • گل صدبرگ (درس ۵) • مال مردم (درس ۶)<br />
+        به ۱۵ سؤال زیر پاسخ دهید؛ بررسی رنگ سبز و قرمز پاسخ‌ها و محاسبه نمره پس از پایان آزمون انجام می‌شود.
+      </p>
+    </header>
+
+    <!-- نوار وضعیت پیشرفت -->
+    <section class="glass-card flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 mb-5 text-sm text-slate-600" aria-label="وضعیت پیشرفت آزمون">
+      <span id="answeredCounter" class="font-medium">پاسخ‌داده‌شده: ۰ از ۱۵</span>
+      <div class="flex-1 min-w-[160px] h-2.5 bg-slate-900/10 rounded-full overflow-hidden">
+        <div class="h-full w-0 bg-gradient-to-l from-teal-600 to-sky-600 transition-all duration-300" id="progressBar"></div>
+      </div>
+      <span id="progressPercent" class="font-bold text-teal-800">۰٪</span>
+    </section>
+
+    <!-- فرم سؤالات آزمون -->
+    <form id="quizForm" class="space-y-4"></form>
+
+    <!-- پیام هشدار در صورت ناقص بودن پاسخ‌ها -->
+    <div class="text-red-700 font-bold text-sm text-center mt-3 min-h-[24px]" id="warningMsg" role="alert"></div>
+
+    <!-- دکمه‌های عملیاتی -->
+    <div class="flex flex-wrap justify-center gap-3.5 mt-5">
+      <button type="button" id="submitBtn" class="btn-primary font-bold text-base px-6 py-3 rounded-2xl transition active:scale-95 cursor-pointer">
+        پایان آزمون و محاسبه نمره
+      </button>
+      <button type="button" id="resetBtn" class="bg-white/80 hover:bg-white text-slate-800 border border-slate-900/15 font-bold text-base px-6 py-3 rounded-2xl transition active:scale-95 cursor-pointer">
+        شروع مجدد آزمون
+      </button>
+    </div>
+
+    <!-- باکس نتیجه و کارنامه نهایی -->
+    <section class="glass-card hidden p-6 sm:p-7 mt-6 text-center border-2 border-teal-700/35" id="resultBox" aria-live="polite">
+      <div class="score-circle w-28 h-28 rounded-full mx-auto mb-3.5 grid place-items-center text-white text-2xl font-extrabold" id="scoreDisplay">
+        ۰ / ۱۵
+      </div>
+      <div class="text-xl font-extrabold text-slate-900 mb-2" id="resultTitle">نتیجه آزمون</div>
+      <p class="text-slate-600 text-sm sm:text-base leading-loose" id="resultStats"></p>
+    </section>
+  </main>
+
+  <script>
+    // بانک ۱۵ سؤال دقیق درس‌های ۴، ۵ و ۶ هدیه‌های آسمان پنجم
+    const questions = [
+      // درس ۴: از نوزاد بپرسید
+      {
+        lesson: "درس ۴: از نوزاد بپرسید",
+        q: "حضرت عیسی (ع) چندمین پیامبر اولوالعزم است و لقب ایشان چه بود؟",
+        options: [
+          "سومین پیامبر — کلیم‌الله",
+          "چهارمین پیامبر — مسیح",
+          "پنجمین پیامبر — خلیل‌الله",
+          "دومین پیامبر — نبی‌الله"
+        ],
+        answer: 1,
+        explain: "حضرت عیسی (ع) چهارمین پیامبر اولوالعزم و لقب ایشان «مسیح» است."
+      },
+      {
+        lesson: "درس ۴: از نوزاد بپرسید",
+        q: "نخستین جمله‌ای که حضرت عیسی (ع) در گهواره به زبان آورد چه بود؟",
+        options: [
+          "من پیامبر بنی‌اسرائیل هستم",
+          "کتاب انجیل به من داده شده است",
+          "من بنده خدا هستم",
+          "درود بر شما ای مردم"
+        ],
+        answer: 2,
+        explain: "حضرت عیسی (ع) در گهواره نخست فرمود: «من بنده خدا هستم»."
+      },
+      {
+        lesson: "درس ۴: از نوزاد بپرسید",
+        q: "حضرت عیسی (ع) حدود چند سال پیش از تولد پیامبر اسلام (ص) به آمدن پیامبری به نام «احمد» مژده داد؟",
+        options: [
+          "حدود ۲۰۰ سال",
+          "حدود ۴۰۰ سال",
+          "حدود ۵۷۰ سال",
+          "حدود ۱۰۰۰ سال"
+        ],
+        answer: 2,
+        explain: "حضرت عیسی (ع) حدود ۵۷۰ سال پیش از پیامبر اکرم (ص) به آمدن «احمد» بشارت داد."
+      },
+      {
+        lesson: "درس ۴: از نوزاد بپرسید",
+        q: "سرنوشت حضرت عیسی (ع) پس از دشمنی حاکم ستمگر چه شد؟",
+        options: [
+          "به دست حاکم کشته شد",
+          "خداوند ایشان را به آسمان برد تا همراه حضرت مهدی (عج) بازگردد",
+          "به سرزمین دیگری مهاجرت کرد و از دنیا رفت",
+          "در غاری پنهان شد"
+        ],
+        answer: 1,
+        explain: "خداوند حضرت عیسی (ع) را به آسمان برد تا همراه حضرت مهدی (عج) ظهور کند و جهان را پر از عدل و داد نماید."
+      },
+      {
+        lesson: "درس ۴: از نوزاد بپرسید",
+        q: "از نظر حضرت عیسی (ع)، ویژگی همنشین خوب چیست؟",
+        options: [
+          "فقط اهل شوخی و سرگرمی باشد",
+          "دیدارش یادآور خدا، گفتارش افزاینده دانش و رفتارش علاقه‌مندکننده به بهشت باشد",
+          "همیشه از دیگران انتقاد کند",
+          "ثروت زیادی داشته باشد"
+        ],
+        answer: 1,
+        explain: "همنشین خوب کسی است که دیدارش یاد خدا بیندازد، گفتارش بر دانش بیفزاید و رفتارش به بهشت علاقه‌مند کند."
+      },
+
+      // درس ۵: گل صدبرگ
+      {
+        lesson: "درس ۵: گل صدبرگ",
+        q: "پیامبر اکرم (ص) درباره نماز چه فرمودند؟",
+        options: [
+          "نماز ستون کارهای روزانه است",
+          "نماز نور چشم من است",
+          "نماز بهترین سفر است",
+          "نماز مایه آرامش بدن است"
+        ],
+        answer: 1,
+        explain: "پیامبر اسلام (ص) با علاقه فراوان به نماز می‌فرمودند: «نماز نور چشم من است»."
+      },
+      {
+        lesson: "درس ۵: گل صدبرگ",
+        q: "چه کسی در وقت نماز با گفتن اذان پیامبر (ص) را خوشحال می‌کرد؟",
+        options: [
+          "بلال حبشی",
+          "سلمان فارسی",
+          "عمار یاسر",
+          "مقداد"
+        ],
+        answer: 0,
+        explain: "پیامبر (ص) در وقت نماز به بلال حبشی می‌فرمودند با گفتن اذان ایشان را خوشحال کند."
+      },
+      {
+        lesson: "درس ۵: گل صدبرگ",
+        q: "کدام سخن از پیامبر (ص) بیانگر اهمیت پاکیزگی و آراستگی است؟",
+        options: [
+          "پاکیزگی از پایه‌های دین اسلام است",
+          "خوش‌رویی کینه را از دل می‌برد",
+          "دانش مانند گنج است",
+          "هر کس درختی بکارد پاداش می‌برد"
+        ],
+        answer: 0,
+        explain: "پیامبر (ص) فرمودند: «تا می‌توانید پاکیزه باشید؛ پاکیزگی از پایه‌های دین اسلام است»."
+      },
+      {
+        lesson: "درس ۵: گل صدبرگ",
+        q: "مسواک زدن پیش از نماز چه اثری دارد؟",
+        options: [
+          "ثواب نماز را دو برابر می‌کند",
+          "ثواب نماز را هفتاد برابر می‌کند",
+          "تنها برای شب‌ها توصیه شده است",
+          "جایگزین وضو می‌شود"
+        ],
+        answer: 1,
+        explain: "بر اساس فرموده پیامبر (ص)، مسواک زدن قبل از نماز ثواب آن را هفتاد برابر می‌کند."
+      },
+      {
+        lesson: "درس ۵: گل صدبرگ",
+        q: "پیامبر اکرم (ص) درباره قهر کردن دو مسلمان چه فرمودند؟",
+        options: [
+          "قهر تا یک هفته اشکالی ندارد",
+          "دو مسلمان نباید بیشتر از سه روز با هم قهر باشند",
+          "فقط در سفر نباید قهر باشند",
+          "قهر کردن همیشه حرام است"
+        ],
+        answer: 1,
+        explain: "پیامبر (ص) فرمودند دو مسلمان نباید بیشتر از سه روز با هم قهر باشند."
+      },
+
+      // درس ۶: مال مردم
+      {
+        lesson: "درس ۶: مال مردم",
+        q: "کدام مورد جزء «اموال عمومی» محسوب می‌شود؟",
+        options: [
+          "دفترچه خاطرات همکلاسی",
+          "جامدادی شخصی",
+          "نیمکت و وسایل بازی داخل پارک",
+          "مدادرنگی دوست"
+        ],
+        answer: 2,
+        explain: "اموال عمومی متعلق به شخص خاصی نیست و همه مردم می‌توانند از آن استفاده و نگهداری کنند؛ مانند وسایل پارک."
+      },
+      {
+        lesson: "درس ۶: مال مردم",
+        q: "اگر فروشنده هنگام فروش کالا، کمتر از اندازه و حق مشتری تحویل دهد، چه کاری کرده است؟",
+        options: [
+          "تخفیف داده است",
+          "کم‌فروشی کرده و مرتکب گناه شده است",
+          "امانت‌داری کرده است",
+          "کار مباحی انجام داده است"
+        ],
+        answer: 1,
+        explain: "کم‌فروشی یعنی کمتر دادن از حق و اندازه واقعی؛ این کار ضایع کردن حق مردم و حرام است."
+      },
+      {
+        lesson: "درس ۶: مال مردم",
+        q: "آیه «وَیلٌ لِلمُطَفِّفینَ» به چه معناست؟",
+        options: [
+          "خوشا به حال امانت‌داران",
+          "وای بر کم‌فروشان",
+          "به نماز بشتابید",
+          "بر پیامبر درود فرستید"
+        ],
+        answer: 1,
+        explain: "«وَیلٌ لِلمُطَفِّفینَ» (سوره مطففین، آیه ۱) به معنای «وای بر کم‌فروشان» است."
+      },
+      {
+        lesson: "درس ۶: مال مردم",
+        q: "اگر در خانه متوجه شوید از نانوایی یک نان اضافه آورده‌اید، بهترین و درست‌ترین کار چیست؟",
+        options: [
+          "آن را به دیگران ببخشید بدون اجازه",
+          "نان اضافه را برگردانید یا پول آن را به نانوایی بدهید",
+          "چون نانوا اشتباه کرده، اشکالی ندارد",
+          "آن را خشک کنید و نگه دارید"
+        ],
+        answer: 1,
+        explain: "چون پول نان اضافه پرداخت نشده، باید آن را برگرداند یا هزینه آن را به نانوا پرداخت کرد."
+      },
+      {
+        lesson: "درس ۶: مال مردم",
+        q: "اگر وسیله‌ای از طرف دوستی به صورت امانت دست ما باشد، آیا می‌توانیم بدون رضایت او آن را به نفر سوم بدهیم؟",
+        options: [
+          "بله، اگر نفر سوم همکلاسی باشد",
+          "بله، به شرط اینکه زود پس بگیرد",
+          "خیر، بدون رضایت صاحب مال درست نیست",
+          "فقط در زنگ تفریح مجاز است"
+        ],
+        answer: 2,
+        explain: "امانت در دست ماست و بدون رضایت صاحب آن نباید در اختیار دیگری قرار گیرد."
+      }
+    ];
+
+    const quizForm = document.getElementById("quizForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const resultBox = document.getElementById("resultBox");
+    const warningMsg = document.getElementById("warningMsg");
+    const answeredCounter = document.getElementById("answeredCounter");
+    const progressBar = document.getElementById("progressBar");
+    const progressPercent = document.getElementById("progressPercent");
+
+    let isSubmitted = false;
+
+    // تبدیل اعداد انگلیسی به فارسی برای نمایش زیباتر
+    function toPersianDigits(num) {
+      return String(num).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
+    }
+
+    // ساخت کارت‌های سؤال در صفحه
+    function renderQuiz() {
+      quizForm.innerHTML = "";
+      questions.forEach((item, idx) => {
+        const card = document.createElement("article");
+        card.className = "glass-card question-card p-5 sm:p-6";
+        card.id = `q-card-${idx}`;
+
+        const optionsHtml = item.options.map((optText, optIdx) => {
+          const inputId = `q${idx}_opt${optIdx}`;
+          return `
+            <label class="option-label" id="label-${idx}-${optIdx}" for="${inputId}">
+              <input type="radio" name="q${idx}" id="${inputId}" value="${optIdx}" />
+              <span>${optText}</span>
+              <span class="status-badge" id="badge-${idx}-${optIdx}"></span>
+            </label>
+          `;
+        }).join("");
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-start gap-3 mb-4">
+            <div class="q-num shrink-0 w-8 h-8 rounded-xl text-white font-extrabold text-sm grid place-items-center">
+              ${toPersianDigits(idx + 1)}
+            </div>
+            <div class="text-base sm:text-[1.05rem] font-bold leading-relaxed flex-1 min-w-[200px]">
+              ${item.q}
+            </div>
+            <span class="text-xs text-teal-900 bg-teal-700/10 px-2.5 py-1 rounded-lg font-bold mr-auto">
+              ${item.lesson}
+            </span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${optionsHtml}</div>
+          <div class="explanation">${item.explain}</div>
+        `;
+
+        quizForm.appendChild(card);
+      });
+
+      // اتصال رویداد تغییر گزینه برای به‌روزرسانی نوار پیشرفت
+      quizForm.querySelectorAll('input[type="radio"]').forEach((radio) => {
+        radio.addEventListener("change", () => {
+          if (!isSubmitted) {
+            warningMsg.textContent = "";
+            updateProgress();
+          }
+        });
+      });
+
+      updateProgress();
+    }
+
+    // به‌روزرسانی شمارنده و نوار پیشرفت
+    function updateProgress() {
+      let answeredCount = 0;
+      for (let i = 0; i < questions.length; i++) {
+        if (quizForm.querySelector(`input[name="q${i}"]:checked`)) {
+          answeredCount++;
+        }
+      }
+      const pct = Math.round((answeredCount / questions.length) * 100);
+      answeredCounter.textContent = `پاسخ‌داده‌شده: ${toPersianDigits(answeredCount)} از ${toPersianDigits(questions.length)}`;
+      progressBar.style.width = `${pct}%`;
+      progressPercent.textContent = `${toPersianDigits(pct)}٪`;
+    }
+
+    // ثبت نهایی، تصحیح تاخیری و نمایش کارنامه
+    submitBtn.addEventListener("click", () => {
+      if (isSubmitted) return;
+
+      let unanswered = 0;
+      const userAnswers = [];
+
+      for (let i = 0; i < questions.length; i++) {
+        const selected = quizForm.querySelector(`input[name="q${i}"]:checked`);
+        if (!selected) {
+          unanswered++;
+          userAnswers.push(null);
+        } else {
+          userAnswers.push(Number(selected.value));
+        }
+      }
+
+      if (unanswered > 0) {
+        warningMsg.textContent = `لطفاً به ${toPersianDigits(unanswered)} سؤال باقی‌مانده پاسخ دهید و سپس دکمه پایان آزمون را بزنید.`;
+        return;
+      }
+
+      isSubmitted = true;
+      warningMsg.textContent = "";
+      quizForm.classList.add("quiz-graded");
+      quizForm.querySelectorAll('input[type="radio"]').forEach((r) => {
+        r.disabled = true;
+      });
+
+      let correctCount = 0;
+      let wrongCount = 0;
+
+      questions.forEach((item, idx) => {
+        const card = document.getElementById(`q-card-${idx}`);
+        const chosen = userAnswers[idx];
+        const correctIdx = item.answer;
+
+        const correctLabel = document.getElementById(`label-${idx}-${correctIdx}`);
+        const correctBadge = document.getElementById(`badge-${idx}-${correctIdx}`);
+        correctLabel.classList.add("correct-choice");
+        correctBadge.textContent = "پاسخ صحیح";
+
+        if (chosen === correctIdx) {
+          correctCount++;
+          card.classList.add("is-correct");
+        } else {
+          wrongCount++;
+          card.classList.add("is-wrong");
+          const wrongLabel = document.getElementById(`label-${idx}-${chosen}`);
+          const wrongBadge = document.getElementById(`badge-${idx}-${chosen}`);
+          wrongLabel.classList.add("wrong-choice");
+          wrongBadge.textContent = "انتخاب شما";
+        }
+      });
+
+      const scoreOutOf20 = ((correctCount / questions.length) * 20).toFixed(2);
+      document.getElementById("scoreDisplay").textContent = `${toPersianDigits(correctCount)} / ${toPersianDigits(questions.length)}`;
+
+      let titleText = "آفرین! تلاش خوبی داشتی";
+      if (correctCount >= 14) {
+        titleText = "عالی و درخشان! تسلط بسیار خوبی داری";
+      } else if (correctCount >= 10) {
+        titleText = "بسیار خوب! با کمی مرور بیشتر کامل‌تر می‌شود";
+      } else {
+        titleText = "نیاز به مرور بیشتر درس‌ها دارد";
+      }
+
+      document.getElementById("resultTitle").textContent = titleText;
+      document.getElementById("resultStats").innerHTML =
+        `تعداد پاسخ‌های صحیح: <strong>${toPersianDigits(correctCount)}</strong> از ${toPersianDigits(questions.length)} &nbsp;|&nbsp; ` +
+        `پاسخ‌های نادرست: <strong>${toPersianDigits(wrongCount)}</strong><br />` +
+        `نمره معادل از ۲۰: <strong>${toPersianDigits(scoreOutOf20)}</strong>`;
+
+      resultBox.classList.remove("hidden");
+      resultBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    // بازنشانی کامل آزمون
+    resetBtn.addEventListener("click", () => {
+      isSubmitted = false;
+      quizForm.classList.remove("quiz-graded");
+      resultBox.classList.add("hidden");
+      warningMsg.textContent = "";
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // اجرای اولیه هنگام بارگذاری صفحه
+    renderQuiz();
+  </script>
+</body>
+</html>
